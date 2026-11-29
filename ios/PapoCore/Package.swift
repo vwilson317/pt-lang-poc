@@ -6,7 +6,7 @@ import PackageDescription
 // progress. Foundation only, so `swift test` also runs on Linux/CI.
 let package = Package(
     name: "PapoCore",
-    platforms: [.iOS(.v18), .macOS(.v14)],
+    platforms: [.iOS(.v17), .macOS(.v14)],
     products: [
         .library(name: "PapoCore", targets: ["PapoCore"]),
     ],
