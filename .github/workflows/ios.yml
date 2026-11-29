@@ -1,0 +1,50 @@
+name: iOS app
+
+on:
+  push:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+  pull_request:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core-tests-linux:
+    name: PapoCore tests (Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: swift test
+        working-directory: ios/PapoCore
+        run: swift test
+
+  app-build:
+    name: Build iOS app (Simulator)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show Xcode
+        run: xcodebuild -version
+      - name: PapoCore tests (macOS)
+        working-directory: ios/PapoCore
+        run: swift test
+      - name: Build Papo for iOS Simulator
+        if: hashFiles('ios/Papo.xcodeproj/project.pbxproj') != ''
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project ios/Papo.xcodeproj \
+            -scheme Papo \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            build | tee build.log | grep -E "error:|warning:|BUILD" || true
+          grep -q "BUILD SUCCEEDED" build.log
