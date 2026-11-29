@@ -64,6 +64,12 @@ struct ReplyView: View {
             .task(id: app.replyContext) {
                 await translateContext()
             }
+            .task {
+                if AppState.isDemo && input.isEmpty && result == nil {
+                    input = "I want to comprar um carro amanhã"
+                    await compose()
+                }
+            }
         }
     }
 

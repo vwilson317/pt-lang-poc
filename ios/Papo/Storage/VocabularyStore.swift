@@ -19,6 +19,24 @@ final class VocabularyStore {
 
     init() {
         load()
+        if AppState.isDemo && items.isEmpty {
+            seedDemoWords()
+        }
+    }
+
+    private func seedDemoWords() {
+        addStarterWords(count: 12)
+        addMany([
+            (portuguese: "praia", english: "beach", example: nil),
+            (portuguese: "amanhã", english: "tomorrow", example: nil),
+            (portuguese: "tudo bem", english: "how are you", example: nil),
+            (portuguese: "falar", english: "to speak", example: nil),
+        ])
+        addMany([
+            (portuguese: "oi", english: "hi", example: nil),
+            (portuguese: "vamos", english: "let's go", example: nil),
+            (portuguese: "beleza", english: "cool / all good", example: nil),
+        ], known: true)
     }
 
     var fileURL: URL { FileStore.url(Self.fileName) }

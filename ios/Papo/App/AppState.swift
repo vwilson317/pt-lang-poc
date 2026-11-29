@@ -24,7 +24,32 @@ final class AppState {
         let saved = FileStore.readText(Self.conversationFile) ?? ""
         chatText = saved
         messages = WhatsAppParser.parse(saved)
+
+        if Self.isDemo {
+            if saved.isEmpty { setChat(Self.sampleChat) }
+            switch UserDefaults.standard.string(forKey: "PapoTab") {
+            case "reply":
+                tab = .reply
+                replyContext = messages.first { $0.sender == "Ana" && $0.text.contains("praia") }?.text
+            case "play": tab = .play
+            case "words": tab = .words
+            default: tab = .chat
+            }
+        }
     }
+
+    /// Screenshot / smoke-test mode: launch with `-PapoDemo YES [-PapoTab chat|reply|play|words]`.
+    /// Seeds a sample chat and a few words; never active in normal use.
+    static var isDemo: Bool { UserDefaults.standard.bool(forKey: "PapoDemo") }
+
+    static let sampleChat = """
+    [29/11/2026, 18:02:11] Ana: Oi! Tudo bem? 😊
+    [29/11/2026, 18:02:40] Ana: Vamos à praia amanhã de manhã? Tá fazendo um calor absurdo
+    [29/11/2026, 18:05:02] Eu: Oi Ana! Tudo ótimo. Vamos sim!
+    [29/11/2026, 18:05:30] Ana: Beleza! A gente se encontra no quiosque perto do posto 9 às 10h
+    [29/11/2026, 18:06:12] Ana: Leva protetor solar e a canga, tá? Depois podemos almoçar juntos
+    [29/11/2026, 18:07:45] Ana: Ah, e o Pedro falou que vai com a gente kkkk
+    """
 
     func setChat(_ text: String) {
         chatText = text

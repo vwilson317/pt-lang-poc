@@ -37,7 +37,6 @@ jobs:
         working-directory: ios/PapoCore
         run: swift test
       - name: Build Papo for iOS Simulator
-        if: hashFiles('ios/Papo.xcodeproj/project.pbxproj') != ''
         run: |
           set -o pipefail
           xcodebuild \
@@ -45,6 +44,16 @@ jobs:
             -scheme Papo \
             -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             build | tee build.log | grep -E "error:|warning:|BUILD" || true
           grep -q "BUILD SUCCEEDED" build.log
+      - name: Launch in Simulator (smoke test + screenshots)
+        run: ios/scripts/simulator-screenshots.sh build/Build/Products/Debug-iphonesimulator/Papo.app screenshots
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: papo-screenshots
+          path: screenshots
+          if-no-files-found: ignore

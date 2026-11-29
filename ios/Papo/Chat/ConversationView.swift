@@ -129,7 +129,7 @@ struct ConversationView: View {
                 .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
 
                 Button("Try a sample conversation") {
-                    draft = Self.sample
+                    draft = AppState.sampleChat
                 }
                 .font(.footnote)
 
@@ -188,14 +188,6 @@ struct ConversationView: View {
         }
     }
 
-    static let sample = """
-    [29/11/2026, 18:02:11] Ana: Oi! Tudo bem? 😊
-    [29/11/2026, 18:02:40] Ana: Vamos à praia amanhã de manhã? Tá fazendo um calor absurdo
-    [29/11/2026, 18:05:02] Eu: Oi Ana! Tudo ótimo. Vamos sim!
-    [29/11/2026, 18:05:30] Ana: Beleza! A gente se encontra no quiosque perto do posto 9 às 10h
-    [29/11/2026, 18:06:12] Ana: Leva protetor solar e a canga, tá? Depois podemos almoçar juntos
-    [29/11/2026, 18:07:45] Ana: Ah, e o Pedro falou que vai com a gente kkkk
-    """
 }
 
 private struct MessageRow: View {
