@@ -22,6 +22,14 @@ final class Translator {
         case checking, installed, needsDownload, unsupported
     }
 
+    /// Apple's Translation framework only runs on real devices; in the Simulator it shows a
+    /// blocking "not supported" sheet, so Papo goes straight to its dictionary fallback there.
+    #if targetEnvironment(simulator)
+    static let isSupportedOnThisDevice = false
+    #else
+    static let isSupportedOnThisDevice = true
+    #endif
+
     static let english = Locale.Language(identifier: "en")
     static let portuguese = Locale.Language(identifier: "pt-BR")
 
@@ -48,6 +56,10 @@ final class Translator {
     }
 
     func refreshAvailability() async {
+        guard Self.isSupportedOnThisDevice else {
+            availability = .unsupported
+            return
+        }
         let status = await LanguageAvailability().status(from: Self.english, to: Self.portuguese)
         switch status {
         case .installed: availability = .installed
@@ -59,7 +71,7 @@ final class Translator {
 
     func translate(_ text: String, _ direction: Direction) async -> String? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, availability != .unsupported else { return nil }
+        guard Self.isSupportedOnThisDevice, !trimmed.isEmpty, availability != .unsupported else { return nil }
         guard let session = await session(for: direction) else { return nil }
         do {
             let response = try await session.translate(trimmed)
@@ -71,6 +83,7 @@ final class Translator {
 
     /// Asks the system to download both language models so everything works offline.
     func prepareOfflineLanguages() async {
+        guard Self.isSupportedOnThisDevice else { return }
         isPreparing = true
         for direction in [Direction.toPortuguese, Direction.toEnglish] {
             if let session = await session(for: direction) {
