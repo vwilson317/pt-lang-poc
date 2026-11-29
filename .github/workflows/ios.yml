@@ -50,6 +50,7 @@ jobs:
             build | tee build.log | grep -E "error:|warning:|BUILD" || true
           grep -q "BUILD SUCCEEDED" build.log
       - name: Launch in Simulator (smoke test + screenshots)
+        timeout-minutes: 12
         run: ios/scripts/simulator-screenshots.sh build/Build/Products/Debug-iphonesimulator/Papo.app screenshots
       - name: Upload screenshots
         if: always()
