@@ -142,6 +142,7 @@ public enum RoughTranslator {
         let tokens = Tokenizer.tokenize(text)
         let wordIndices = tokens.indices.filter { tokens[$0].isWord }
         var replacement: [Int: String] = [:]   // token index → text
+        var matchedEntry: [Int: GlossaryEntry] = [:]
         var skip = Set<Int>()
 
         var position = 0
@@ -154,12 +155,24 @@ public enum RoughTranslator {
                 let phrase = slice.map { tokens[$0].text }.joined(separator: " ")
                 guard let entry = lexicon.portuguese(forEnglish: phrase) else { continue }
                 replacement[first] = matchCase(of: tokens[first].text, TextNormalizer.primaryMeaning(entry.pt))
+                matchedEntry[first] = entry
                 for index in first...last where index != first { skip.insert(index) }
                 position += length
                 matched = true
                 break
             }
             if !matched { position += 1 }
+        }
+
+        // "to" before an infinitive disappears in Portuguese: "want to buy" → "quero comprar".
+        for (position, index) in wordIndices.enumerated() where tokens[index].text.lowercased() == "to" {
+            guard position + 1 < wordIndices.count,
+                  let next = matchedEntry[wordIndices[position + 1]],
+                  next.type == "verb", next.lemma == nil else { continue }
+            skip.insert(index)
+            if index + 1 < tokens.count, !tokens[index + 1].isWord, tokens[index + 1].text.allSatisfy({ $0 == " " }) {
+                skip.insert(index + 1)
+            }
         }
 
         var output = ""

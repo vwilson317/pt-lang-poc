@@ -92,5 +92,8 @@ final class MixedInputTests: XCTestCase {
         XCTAssertTrue(pt.lowercased().hasPrefix("quero"), pt)
         XCTAssertTrue(pt.contains("casa"), pt)
         XCTAssertEqual(RoughTranslator.portugueseToEnglish("Amanhã", lexicon: lexicon), "Tomorrow")
+        let infinitive = RoughTranslator.englishToPortuguese("I want to buy a car", lexicon: lexicon)
+        XCTAssertFalse(infinitive.contains("para"), infinitive)
+        XCTAssertTrue(infinitive.contains("quero comprar") || infinitive.contains("Quero comprar"), infinitive)
     }
 }
