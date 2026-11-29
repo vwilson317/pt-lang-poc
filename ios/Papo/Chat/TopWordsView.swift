@@ -151,10 +151,14 @@ struct TopWordsView: View {
         }
     }
 
+    /// Flashcard meaning from the bundled glossary ("to speak", "he spoke", "beach").
     private func meaning(for count: WordCount) -> String? {
         let lexicon = vocabulary.lexicon
-        if let meaning = lexicon.inlineMeaning(count.display) { return meaning }
-        return count.forms.lazy.compactMap { lexicon.inlineMeaning($0) }.first
+        let meaningOf: (String) -> String? = { word in
+            lexicon.gloss(word).map { TextNormalizer.primaryMeaning($0.en) }
+        }
+        if let meaning = meaningOf(count.display) { return meaning }
+        return count.forms.lazy.compactMap(meaningOf).first
     }
 
     private func selectTopNew() {

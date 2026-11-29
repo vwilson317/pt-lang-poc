@@ -114,12 +114,13 @@ public final class Lexicon: @unchecked Sendable {
         return byFolded[TextNormalizer.foldPhrase(portuguese)]
     }
 
-    /// Short English meaning suitable for dropping into a sentence ("he speaks" → "speaks").
+    /// Short English meaning suitable for dropping into a sentence ("he speaks" → "speaks",
+    /// "to buy" → "buy", so "I want to comprar" becomes "I want to buy").
     public func inlineMeaning(_ portuguese: String) -> String? {
         guard let entry = gloss(portuguese) else { return nil }
         var meaning = TextNormalizer.primaryMeaning(entry.en)
         if entry.type == "verb" {
-            for prefix in ["that i ", "that he ", "that we ", "that they ", "i ", "he ", "she ", "we ", "they ", "you ", "it "]
+            for prefix in ["that i ", "that he ", "that we ", "that they ", "i ", "he ", "she ", "we ", "they ", "you ", "it ", "to "]
             where meaning.lowercased().hasPrefix(prefix) {
                 meaning = String(meaning.dropFirst(prefix.count))
                 break

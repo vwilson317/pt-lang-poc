@@ -96,8 +96,13 @@ node --experimental-strip-types ios/scripts/export-lexicon.mjs
 cd ios/PapoCore && swift test
 ```
 
-CI (`.github/workflows/ios.yml`) runs these tests on Linux and macOS and builds the app for
-the iOS Simulator.
+CI (`.github/workflows/ios.yml`) runs these tests on Linux and macOS, builds the app for the
+iOS Simulator, then launches it on each tab in demo mode as a smoke test. It fails if the app
+crashes, and saves a screenshot of each tab as the `papo-screenshots` artifact.
+
+Demo mode (`-PapoDemo YES -PapoTab chat|reply|play|words` as launch arguments, e.g. in the
+Xcode scheme) loads a sample chat and a few words. You'll want an empty install for real use,
+so leave it off.
 
 ## Not built yet (backlog)
 

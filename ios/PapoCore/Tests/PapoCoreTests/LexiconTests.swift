@@ -16,6 +16,7 @@ final class LexiconTests: XCTestCase {
         XCTAssertTrue(lexicon.gloss("Tudo bem")?.en.contains("how are you") ?? false)
         XCTAssertEqual(lexicon.inlineMeaning("vai"), "go")
         XCTAssertEqual(lexicon.inlineMeaning("quero"), "want")
+        XCTAssertEqual(lexicon.inlineMeaning("falar"), "speak")
     }
 
     func testFamilyKeysUseVerbLemmas() {
